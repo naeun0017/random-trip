@@ -1,0 +1,573 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>RANDOM TRIP: 한 판 여행</title>
+<style>
+:root{
+  --bg:#eef3f1;--ink:#1d2b28;--card:#fff;--line:#dbe4e0;--accent:#1f7a5a;--sea:#0e8a9a;
+  --a:#e5484d;--b:#3b82f6;
+  --start:#1f7a5a;--city:#2f6fdb;--food:#e8871e;--key:#d9a400;--iso:#0e9aa7;--stay:#7a5af8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 20px;background:linear-gradient(120deg,#1f7a5a,#0e8a9a);color:#fff}
+header h1{margin:0;font-size:21px;letter-spacing:-.3px}
+header p{margin:3px 0 0;font-size:13px;opacity:.92}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{margin:0 0 10px;font-size:18px}
+.hint{font-size:12.5px;color:#6f7f7b;margin:0 0 12px;line-height:1.5}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.opt label{border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px;background:#fafafa}
+.opt input[type=radio]{display:none}
+.opt input:checked+span{font-weight:700;color:var(--accent)}
+.opt label:has(input:checked){border-color:var(--accent);background:#e8f5ef}
+.strip{background:#f1ecff;border:1px solid #ddd3ff;border-radius:10px;padding:9px 12px;font-size:13px;margin:4px 0 14px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+button.sub{background:#eceff0;color:#333}
+button:disabled{opacity:.4;cursor:default}
+input[type=text]{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;width:130px}
+.hidden{display:none!important}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* ---------- 판 ---------- */
+.boardwrap{position:relative;background:linear-gradient(160deg,#d6edf2,#e5f4ee);border:2px solid #c3dcdd;border-radius:24px;padding:12px}
+.ring{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,94px);gap:6px}
+.tile{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tile .band{height:19px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;font-size:10px;font-weight:700;color:#fff;background:var(--c)}
+.tile .body{flex:1;padding:4px 7px 5px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:0}
+.tile .ic{font-size:22px;line-height:1}
+.tile .nm{font-size:11.5px;font-weight:600;line-height:1.25;word-break:keep-all}
+.tile.start{--c:var(--start);background:#e4f4ec}
+.tile.city{--c:var(--city)}
+.tile.food{--c:var(--food);background:#fff8ee}
+.tile.key{--c:var(--key);background:#fffbe3}
+.tile.iso{--c:var(--iso);background:#e6f6f7}
+.tile.stay{--c:var(--stay);background:#f4f0ff}
+.tile.corner{border-width:2.5px;border-color:var(--c)}
+.tile.corner .ic{font-size:28px}
+.tile.cur{outline:3px solid #1d2b28;outline-offset:1px;z-index:2}
+.tile .tok{position:absolute;right:3px;top:22px;font-size:15px;z-index:3}
+.tile .chk{display:none;position:absolute;right:4px;bottom:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:800}
+.tile.st .chk{display:block}
+.tile.own0{border-color:var(--a)}.tile.own1{border-color:var(--b)}
+.center{position:absolute;left:calc(18px + (100% - 60px)/7);right:calc(18px + (100% - 60px)/7);top:112px;bottom:112px;
+  display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:16px;overflow:auto}
+.emblem{display:none}
+.score{display:flex;gap:8px}
+.score div{flex:1;padding:7px 9px;border-radius:9px;font-size:12.5px;background:#f4f7f6;line-height:1.45}
+.score .on{outline:2px solid var(--ink)}
+.die{width:64px;height:64px;border:3px solid var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;background:#fff;margin:2px auto}
+.act{background:#fafcfb;border:1px dashed #c9d6d1;border-radius:11px;padding:11px 12px;font-size:13px;line-height:1.55}
+.act b{font-size:14px}
+.log{max-height:84px;overflow:auto;font-size:12px;color:#5b6b67;border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
+
+/* ---------- 숙소 ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{cursor:pointer}
+.chip input{display:none}
+.chip span{display:inline-block;border:1.5px solid var(--accent);background:#e8f5ef;color:var(--accent);font-weight:700;border-radius:999px;padding:7px 14px;font-size:14px}
+.chip.off span{border-color:var(--line);background:#f3f3f3;color:#999;text-decoration:line-through;font-weight:500}
+.lres{display:flex;gap:14px;align-items:flex-start;background:#f7f4ff;border:1.5px solid #ddd3ff;border-radius:14px;padding:14px 16px;margin:10px 0;font-size:14px;line-height:1.65}
+.lres.ok{background:#eaf6ef;border-color:#bfe0cf}
+.lic{font-size:40px;line-height:1}
+.flash{font-size:20px;font-weight:700;text-align:center;padding:16px;background:#f7f4ff;border-radius:14px;margin:10px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px;border-bottom:1px solid var(--line);text-align:center}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.sgrid div{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;background:#fafafa}
+.sgrid div.on{border-color:var(--accent);background:#e8f5ef;font-weight:600}
+
+@media(max-width:760px){
+  main{padding:16px}
+  .boardwrap{padding:8px;border-radius:18px}
+  .ring{grid-template-rows:repeat(7,44px);gap:4px}
+  .tile{border-radius:8px}
+  .tile .band,.tile .nm{display:none}
+  .tile .body{align-items:center;padding:0}
+  .tile .ic{font-size:20px}
+  .tile.corner .ic{font-size:22px}
+  .tile .tok{top:0;right:1px;font-size:11px}
+  .tile .chk{width:13px;height:13px;line-height:13px;font-size:9px;right:1px;bottom:1px}
+  .center{position:static;margin-top:10px}
+  .emblem{display:flex;grid-area:2/2/7/7;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2b5f6a;font-weight:700;gap:6px;font-size:13px}
+  .emblem .e1{font-size:34px}
+  .score{flex-direction:column}
+}
+</style>
+<header>
+  <h1>🎲 RANDOM TRIP: 한 판 여행</h1>
+  <p>계획은 우리가, 여행은 당신이 · 부산판 데모 — 목적지·식사·숙소를 모두 랜덤으로</p>
+</header>
+<main>
+
+<section id="setup" class="panel">
+  <h2>여행 설정</h2>
+  <b>플레이 방식</b>
+  <div class="opt">
+    <label><input type="radio" name="play" value="heal" checked><span>🌿 랜덤 힐링 (기본)</span></label>
+    <label><input type="radio" name="play" value="comp"><span>⚔ 팀 대결 (선택)</span></label>
+  </div>
+  <p class="hint">힐링: 점수 없이 스탬프북을 채우며 여행 · 대결: 친구와 2팀이 점수로 경쟁 (체류 미션은 두 방식 모두 필수)</p>
+  <b>이동 모드</b>
+  <div class="opt">
+    <label><input type="radio" name="mode" value="beginner" checked><span>🚇 입문 (지하철·버스)</span></label>
+    <label><input type="radio" name="mode" value="advanced"><span>🚗 심화 (자차)</span></label>
+  </div>
+  <p class="hint">입문: 지하철·버스·도보, 주사위 1~4, 막차 경고 · 심화: 자차, 주사위 1~6, 이동거리 점수 ×1.5 (대결 시)</p>
+  <b>여행 기간</b>
+  <div class="opt">
+    <label><input type="radio" name="dur" value="3"><span>당일 (3정거장)</span></label>
+    <label><input type="radio" name="dur" value="5" checked><span>1박 2일 (5정거장)</span></label>
+    <label><input type="radio" name="dur" value="7"><span>2박 3일 (7정거장)</span></label>
+  </div>
+  <div class="strip">🏨 <b>1박 이상은 출발 전에 숙소를 먼저 뽑아요.</b> 객실은 미리 예약해야 하니까, 숙소 유형(호텔·전통가옥·이색 숙소 등)과 위치를 랜덤으로 정하고 예약까지 확정한 뒤 출발합니다.</div>
+  <b>팀 이름</b>
+  <div class="opt">
+    <input type="text" id="n0" value="🔴 우리팀"> <span id="team2"><input type="text" id="n1" value="🔵 B팀"></span>
+  </div>
+  <button id="startBtn">다음 ▶</button>
+  <p class="hint" style="margin-top:12px">※ 데모용 샘플 데이터입니다. 장소·거리·숙소 가격·운영 정보는 실제 서비스 시 별도 확인이 필요합니다.</p>
+</section>
+
+<section id="lodge" class="panel hidden"></section>
+
+<section id="game" class="hidden">
+  <div class="boardwrap">
+    <div class="ring" id="ring"></div>
+    <div class="center" id="center"></div>
+  </div>
+</section>
+
+<section id="result" class="panel hidden">
+  <h2>🏁 여행 종료 · 결과</h2>
+  <div id="resBody"></div>
+  <div class="btns"><button id="again">다시 하기</button></div>
+</section>
+
+</main>
+
+<script>
+// ---------- 데이터 (샘플) ----------
+// km: 부산역 기준 대략적인 거리(샘플값). 실제 서비스에서는 경로 API로 계산.
+const TILES=[
+ /* 0 */ {t:'start',n:'부산역 (출발)',ic:'🚉',km:0,d:'여행의 시작점. 한 바퀴 돌 때마다 보너스(대결 모드).'},
+ /* 1 */ {t:'city',n:'초량 이바구길',ic:'🏘',km:1,d:'부산역 바로 앞, 근현대 부산 이야기가 남은 골목길.',m:'이바구길 전망대에서 항구 사진 인증'},
+ /* 2 */ {t:'city',n:'국제시장·깡통시장',ic:'🏪',km:2,d:'부산 대표 전통시장 골목.',m:'시장 간식 하나 사서 인증'},
+ /* 3 */ {t:'food',n:'남포동 먹거리',ic:'🍲',km:2,d:'지역 특산물 식사 칸.',menus:['돼지국밥','밀면','씨앗호떡']},
+ /* 4 */ {t:'key',n:'황금열쇠',ic:'🔑',km:0},
+ /* 5 */ {t:'city',n:'용두산공원·부산타워',ic:'🗼',km:2,d:'도심 속 전망 공원과 부산타워.',m:'전망대에서 시내와 항구 전경 인증'},
+ /* 6 */ {t:'iso',n:'고립 구역 (이기대)',ic:'🏝',km:14,d:'도심 속 무인도 테마. 폰을 끄고 해안길을 걷는 한 박자 쉬어가는 칸.',m:'이기대 해안 산책로에서 폰 끄고 시간 보내기'},
+ /* 7 */ {t:'city',n:'감천문화마을',ic:'🎨',km:8,d:'산비탈을 따라 알록달록한 골목 마을.',m:'골목 포토존에서 인증샷'},
+ /* 8 */ {t:'city',n:'송도해상케이블카',ic:'🚡',km:9,d:'바다 위를 건너는 케이블카.',m:'케이블카 탑승 인증'},
+ /* 9 */ {t:'food',n:'영도 해산물 먹거리',ic:'🦐',km:12,d:'지역 특산물 식사 칸.',menus:['해산물 모둠','전복죽','조개구이']},
+ /*10 */ {t:'city',n:'흰여울문화마을',ic:'🌊',km:6,d:'절벽 위 바다 산책로 마을.',m:'해안 산책로에서 바다 사진 인증'},
+ /*11 */ {t:'city',n:'태종대',ic:'🏞',km:13,d:'부산 남쪽 끝 해안 절경 공원.',m:'전망대에서 수평선 사진 인증'},
+ /*12 */ {t:'stay',n:'숙소 칸 (체크인·휴식)',ic:'🛏',km:17,d:'사전에 예약한 숙소에서 잠깐 쉬어가는 칸.'},
+ /*13 */ {t:'city',n:'해운대 해수욕장',ic:'🏖',km:17,d:'부산을 대표하는 해변.',m:'해변 산책 후 인증'},
+ /*14 */ {t:'city',n:'블루라인파크·청사포',ic:'🚃',km:20,d:'바다 옆을 달리는 해변열차와 청사포 포구.',m:'해변열차 탑승 후 바다 사진 인증'},
+ /*15 */ {t:'food',n:'기장 대변항 먹거리',ic:'🐟',km:28,d:'지역 특산물 식사 칸.',menus:['멸치회','곰장어','대게']},
+ /*16 */ {t:'city',n:'해동용궁사',ic:'🛕',km:30,d:'바닷가에 자리한 사찰.',m:'바다 앞 경내에서 인증'},
+ /*17 */ {t:'city',n:'민락수변공원',ic:'🌇',km:12,d:'광안대교를 마주한 수변 공원.',m:'광안대교가 보이는 자리에서 인증'},
+ /*18 */ {t:'key',n:'황금열쇠',ic:'🔑',km:0},
+ /*19 */ {t:'city',n:'광안리 해변·광안대교',ic:'🌉',km:12,d:'광안대교가 보이는 도심 해변.',m:'광안대교가 보이는 자리에서 인증'},
+ /*20 */ {t:'food',n:'광안리 먹거리',ic:'🦪',km:12,d:'지역 특산물 식사 칸.',menus:['조개구이','곰장어','해물파전']},
+ /*21 */ {t:'city',n:'동래온천 일대',ic:'♨',km:11,d:'오래된 온천 마을. 족욕으로 쉬어가요.',m:'족욕(또는 온천 거리 산책) 후 인증'},
+ /*22 */ {t:'city',n:'범어사',ic:'🌿',km:17,d:'금정산 자락의 사찰. 템플스테이로도 알려져 있어요.',m:'경내 산책 후 인증'},
+ /*23 */ {t:'key',n:'황금열쇠',ic:'🔑',km:0}
+];
+const LABEL={start:'출발',city:'관광',food:'맛집',key:'황금열쇠',iso:'고립 구역',stay:'숙소'};
+const STAMPABLE=['city','food','iso','stay'];
+const TOTAL=TILES.filter(t=>STAMPABLE.includes(t.t)).length;
+const STAY_IDX=TILES.findIndex(t=>t.t==='stay');
+const CORNERS=[0,6,12,18];
+// 7x7 둘레 24칸 좌표(시계 방향)
+const POS=[];
+for(let c=1;c<=7;c++)POS.push([1,c]);
+for(let r=2;r<=7;r++)POS.push([r,7]);
+for(let c=6;c>=1;c--)POS.push([7,c]);
+for(let r=6;r>=2;r--)POS.push([r,1]);
+
+const DECK=[
+ {t:'🍽 특산물 식사',d:'부산 돼지국밥·밀면으로 한 끼 인증',p:12,cp:true},
+ {t:'⚽ 스포츠 관람',d:'롯데 자이언츠 등 프로스포츠 홈경기 관람 (비시즌엔 박물관·시장 체험 카드로 대체)',p:15,cp:true},
+ {t:'🎫 지자체 쿠폰',d:'지자체 후원 입장권·할인 쿠폰 획득',p:8,cp:true},
+ {t:'🛎 숙소 혜택 쿠폰',d:'제휴 숙소 레이트 체크아웃·조식 쿠폰',p:8,cp:true},
+ {t:'🎲 찬스',d:'주사위를 한 번 더 굴립니다!',extra:true},
+ {t:'🎟 패스권',d:'패스권 +1 (주사위 2개 중 택1 / 숙소 재추첨에도 사용)',pass:1}
+];
+
+// ---------- 숙소 데이터 (샘플, 단위: 만 원/1박) ----------
+const LODGE_TYPES=[
+ {id:'hotel',ic:'🏨',n:'호텔',min:12,max:25,tip:'조식·부대시설과 취소 규정을 확인하세요.'},
+ {id:'hanok',ic:'🏯',n:'전통가옥',min:10,max:20,tip:'객실 수가 적어 일찍 마감돼요. 온돌방 침구도 확인하세요.'},
+ {id:'unique',ic:'✨',n:'이색 숙소',min:10,max:22,tip:'수량이 적고 인기가 많아 사전 예약이 필수예요.'},
+ {id:'guest',ic:'🛏',n:'게스트하우스',min:3,max:8,tip:'도미토리인지 개인실인지 확인하세요.'},
+ {id:'resi',ic:'🌇',n:'레지던스',min:9,max:18,tip:'취사 가능 여부와 청소비를 확인하세요.'}
+];
+const LODGE_AREAS=[
+ {n:'해운대'},{n:'광안리'},{n:'서면'},{n:'남포동·영도'},{n:'기장·청사포'}
+];
+const BUDGET={
+ low:{n:'가성비',cap:10,desc:'1박 10만 원 이하'},
+ mid:{n:'보통',cap:18,desc:'1박 18만 원 이하'},
+ high:{n:'제한 없음',cap:99,desc:'예산 상한 없음'}
+};
+const NIGHTS={5:1,7:2};
+
+// ---------- 상태 ----------
+let S=null;
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const cur=()=>S.teams[S.cur];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function btn(label,fn,cls){return `<button class="${cls||''}" onclick="${fn}">${label}</button>`;}
+
+function startGame(){
+  const dur=+val('dur'),comp=val('play')==='comp';
+  const nights=NIGHTS[dur]||0;
+  const nightAt=[];
+  for(let k=1;k<=nights;k++)nightAt.push(Math.round(dur*k/(nights+1)));
+  S={mode:val('mode'),comp,dur,cur:0,busy:false,phase:'roll',acts:'',menu:'',face:null,
+     owner:Array(TILES.length).fill(-1),log:[],
+     teams:Array.from({length:comp?2:1},(_,i)=>({name:$('#n'+i).value||('팀'+(i+1)),pos:0,score:0,dist:0,visited:0,
+       turns:dur,total:dur,done:0,nights:0,nightAt,pass:1,skip:0,extra:false,rested:false,lodge:null,
+       stamps:new Set(),coupons:[],route:[]}))};
+  if(nights>0)showLodge();else beginGame();
+}
+
+function beginGame(){
+  ['#setup','#lodge','#result'].forEach(s=>$(s).classList.add('hidden'));
+  $('#game').classList.remove('hidden');
+  buildBoard();render();
+  addLog(`${S.comp?'대결':'힐링'} · ${S.mode==='beginner'?'입문':'심화'} 모드 시작!`);
+}
+
+// ---------- 출발 전 숙소 뽑기 ----------
+function showLodge(){
+  S.lodgeIdx=0;
+  S.lu={budget:'mid',off:new Set(),result:null,booked:false,rolling:false,flash:'',msg:''};
+  $('#setup').classList.add('hidden');$('#lodge').classList.remove('hidden');
+  renderLodge();
+}
+function setBudget(v){S.lu.budget=v;S.lu.result=null;S.lu.msg='';renderLodge();}
+function toggleType(id){const o=S.lu.off;o.has(id)?o.delete(id):o.add(id);S.lu.result=null;S.lu.msg='';renderLodge();}
+
+function renderLodge(){
+  const L=S.lu,T=S.teams[S.lodgeIdx],nights=NIGHTS[S.dur];
+  const cap=BUDGET[L.budget].cap;
+  const avail=LODGE_TYPES.filter(x=>x.min<=cap);
+  const last=S.lodgeIdx===S.teams.length-1;
+  let h=`<h2>🏨 ${S.comp?T.name+' · ':''}출발 전 숙소 뽑기</h2>
+  <p class="hint" style="margin-top:-4px">객실은 주말·성수기에 빨리 마감돼요. 그래서 <b>출발 전에 숙소를 먼저 뽑고 예약</b>을 확정한 뒤, 그 숙소를 기준으로 여행을 이어갑니다. (${nights}박 · 가격은 샘플)</p>`;
+  if(L.booked){
+    const R=T.lodge;
+    h+=`<div class="lres ok"><div class="lic">${R.type.ic}</div><div><b>✅ 예약 완료 (데모)</b><br>
+      ${R.type.n} · ${R.area.n}<br>
+      1박 약 ${R.price}만 원 × ${nights}박 = <b>${R.price*nights}만 원</b> (샘플)<br>
+      체크인 15:00 · 체크아웃 11:00 · 예약번호 ${R.code}<br>
+      무료 취소: 체크인 3일 전까지 (샘플)<br>
+      <span class="hint">💡 ${R.type.tip}</span></div></div>
+      <div class="btns">${btn(last?'🚉 여행 시작':'다음 팀 숙소 뽑기','nextLodge()')}</div>`;
+  }else{
+    h+=`<b>예산 상한</b><div class="opt">${Object.keys(BUDGET).map(k=>`<label><input type="radio" name="bud" ${L.budget===k?'checked':''} onchange="setBudget('${k}')"><span>${BUDGET[k].n} <small>(${BUDGET[k].desc})</small></span></label>`).join('')}</div>
+    <b>숙소 유형 후보</b> <span class="hint">(싫은 유형은 눌러서 끄세요)</span>
+    <div class="chips">${avail.map(x=>`<label class="chip ${L.off.has(x.id)?'off':''}"><input type="checkbox" ${L.off.has(x.id)?'':'checked'} onchange="toggleType('${x.id}')"><span>${x.ic} ${x.n}</span></label>`).join('')}</div>`;
+    if(L.msg)h+=`<p class="hint" style="color:#b45309">${L.msg}</p>`;
+    if(L.rolling){
+      h+=`<div class="flash">${L.flash}</div>`;
+    }else if(L.result){
+      const R=L.result;
+      h+=`<div class="lres"><div class="lic">${R.type.ic}</div><div><b>🎲 결과: ${R.type.n} · ${R.area.n}</b><br>
+        1박 약 ${R.price}만 원 × ${nights}박 = ${R.price*nights}만 원 (샘플)<br>
+        <span class="hint">💡 ${R.type.tip}</span></div></div>
+        <div class="btns">${btn('✅ 이 숙소로 예약하기','bookLodge()')}
+        <button class="sub" onclick="rollLodge(true)" ${T.pass<1?'disabled':''}>🎟 패스권으로 다시 뽑기 (남은 ${T.pass}장)</button></div>`;
+    }else{
+      h+=`<div class="btns">${btn('🎲 숙소 뽑기','rollLodge(false)')}</div>`;
+    }
+  }
+  $('#lodge').innerHTML=h;
+}
+
+async function rollLodge(re){
+  const L=S.lu,T=S.teams[S.lodgeIdx];
+  if(L.rolling)return;
+  const cap=BUDGET[L.budget].cap;
+  const pool=LODGE_TYPES.filter(x=>x.min<=cap&&!L.off.has(x.id));
+  if(!pool.length){L.msg='선택 가능한 숙소 유형이 없어요. 유형을 하나 이상 켜주세요.';renderLodge();return;}
+  if(re){if(T.pass<1)return;T.pass--;}
+  L.rolling=true;L.result=null;L.msg='';
+  for(let i=0;i<10;i++){const tp=rnd(pool),ar=rnd(LODGE_AREAS);L.flash=`${tp.ic} ${tp.n} · ${ar.n}`;renderLodge();await sleep(90);}
+  const tp=rnd(pool),ar=rnd(LODGE_AREAS);
+  const hi=Math.min(tp.max,cap),price=tp.min+Math.floor(Math.random()*(hi-tp.min+1));
+  L.result={type:tp,area:ar,price,code:'BS-'+(100000+Math.floor(Math.random()*900000))};
+  L.rolling=false;renderLodge();
+}
+function bookLodge(){
+  const L=S.lu,T=S.teams[S.lodgeIdx];
+  T.lodge=L.result;L.booked=true;renderLodge();
+}
+function nextLodge(){
+  S.lodgeIdx++;
+  if(S.lodgeIdx<S.teams.length){
+    Object.assign(S.lu,{result:null,booked:false,rolling:false,msg:''});
+    renderLodge();
+  }else beginGame();
+}
+
+// ---------- 판 ----------
+function buildBoard(){
+  const b=$('#ring');b.innerHTML='';
+  TILES.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='tile '+t.t+(CORNERS.includes(i)?' corner':'');d.id='t'+i;d.title=t.n;
+    d.style.gridRow=POS[i][0];d.style.gridColumn=POS[i][1];
+    let name=t.n;
+    if(t.t==='stay'&&!S.comp&&S.teams[0].lodge){const L=S.teams[0].lodge;name=`${L.type.n} · ${L.area.n}`;}
+    d.innerHTML=`<div class="band"><span>${LABEL[t.t]}</span><span>${i===0?'START':i}</span></div><div class="body"><span class="ic">${t.ic}</span><span class="nm">${name}</span></div><span class="tok"></span><span class="chk">✔</span>`;
+    b.appendChild(d);
+  });
+  const e=document.createElement('div');e.className='emblem';
+  e.innerHTML='<div class="e1">🌊</div><div>현재 위치</div><div id="emName"></div>';
+  b.appendChild(e);
+}
+
+function addLog(s){S.log.unshift(s);if(S.log.length>30)S.log.pop();}
+
+function render(){
+  const T=cur();
+  TILES.forEach((t,i)=>{
+    const d=$('#t'+i);
+    d.classList.remove('own0','own1','cur','st');
+    if(S.comp&&S.owner[i]>=0)d.classList.add('own'+S.owner[i]);
+    if(T.stamps.has(i))d.classList.add('st');
+    d.querySelector('.tok').textContent=S.teams.map((tm,k)=>tm.pos===i?(k?'🔵':'🔴'):'').join('');
+  });
+  $('#t'+T.pos).classList.add('cur');
+  const em=$('#emName');if(em)em.textContent=TILES[T.pos].n;
+  const sc=S.teams.map((tm,k)=>`<div class="${(k===S.cur&&S.comp)?'on':''}"><b>${tm.name}</b><br>${S.comp?tm.score+'점 · ':''}🏷 ${tm.stamps.size}/${TOTAL}${NIGHTS[S.dur]?' · DAY '+(tm.nights+1):''}<br>남은 정거장 ${tm.turns} · 🎟${tm.pass}${tm.lodge?'<br>🏨 '+tm.lodge.type.n+' · '+tm.lodge.area.n:''}</div>`).join('');
+  let ctrl='';
+  if(S.phase==='roll'){
+    const mx=S.mode==='beginner'?4:6;
+    ctrl=`<div class="die">${S.face==null?'?':S.face}</div>
+    <div style="text-align:center;font-size:13px">${T.name} · 다음 목적지를 뽑아요 (1~${mx}칸)</div>
+    <div class="btns" style="justify-content:center">
+      <button onclick="roll(false)" ${S.busy?'disabled':''}>🎲 주사위 굴리기</button>
+      <button class="sub" onclick="roll(true)" ${(S.busy||T.pass<1)?'disabled':''}>패스권 사용</button>
+    </div>`;
+  }else if(S.phase==='pick'){
+    ctrl=`<div class="act"><b>패스권 사용!</b> 두 값 중 하나를 고르세요.<div class="btns">
+      ${S.picks.map(v=>`<button onclick="move(${v})">${v}칸 이동</button>`).join('')}</div></div>`;
+  }else{
+    ctrl=S.acts;
+  }
+  $('#center').innerHTML=`<div class="score">${sc}</div>${ctrl}<div class="log">${S.log.join('<br>')}</div>`;
+}
+
+async function roll(usePass){
+  if(S.busy)return;
+  const T=cur(),mx=S.mode==='beginner'?4:6;
+  const r=()=>1+Math.floor(Math.random()*mx);
+  if(usePass){
+    T.pass--;S.picks=[r(),r()];S.phase='pick';addLog(`${T.name} 패스권 사용 → ${S.picks.join(', ')}`);render();
+  }else{
+    S.busy=true;
+    for(let i=0;i<8;i++){S.face=r();render();await sleep(70);}
+    const v=r();S.face=v;addLog(`${T.name} 주사위 ${v}`);
+    S.busy=false;move(v);
+  }
+}
+
+async function move(steps){
+  S.busy=true;S.phase='moving';
+  S.acts=`<div class="act">🎲 <b>${steps}</b>칸 이동 중…</div>`;
+  render();
+  const T=cur(),from=T.pos;
+  for(let i=0;i<steps;i++){
+    T.pos=(T.pos+1)%TILES.length;
+    if(T.pos===0&&S.comp){T.score+=5;addLog(`${T.name} 한 바퀴 보너스 +5`);}
+    render();await sleep(280);
+  }
+  const mult=S.mode==='advanced'?1.5:1;
+  const km=Math.abs(TILES[T.pos].km-TILES[from].km);
+  T.dist+=km;
+  if(S.comp){
+    const dp=Math.round(km/20*mult);T.score+=dp;
+    if(dp)addLog(`이동거리 약 ${km}km → +${dp}점`);
+  }
+  S.busy=false;S.face=null;arrive();
+}
+
+// 체류 타이머: 빨리 찍고 가는 것을 막는 장치 (데모 5초 = 실제 30분)
+function startDwell(next,label){
+  let n=5;
+  S.acts=`<div class="act">⏳ <b>${label}</b> 머무는 중… <b id="dw">${n}</b>초<br><span class="hint">데모 5초 = 실제 체류 30분</span></div>`;
+  render();
+  const iv=setInterval(()=>{
+    n--;const e=$('#dw');if(e)e.textContent=n;
+    if(n<=0){clearInterval(iv);
+      S.acts=`<div class="act">✅ 충분히 즐겼어요!<div class="btns">${btn('📸 인증하기',next)}</div></div>`;render();}
+  },1000);
+}
+
+function stamp(i){const T=cur();if(!T.stamps.has(i)){T.stamps.add(i);T.visited++;return true;}return false;}
+
+function arrive(){
+  const T=cur(),t=TILES[T.pos],i=T.pos;
+  S.phase='act';
+  if(t.t!=='key'&&t.t!=='start')T.route.push(t.n);
+  const warn=(S.mode==='beginner'&&['city','food'].includes(t.t))?`<div style="color:#b45309;font-size:12px;margin-top:4px">⚠ 입문 모드: 지하철·버스 막차 시간을 확인하세요! (실서비스에선 앱이 자동 경고)</div>`:'';
+  if(t.t==='start'){
+    S.acts=`<div class="act"><b>${t.ic} ${t.n}</b><br>${t.d}<div class="btns">${btn('다음 정거장','endTurn()')}</div></div>`;
+  }else if(t.t==='city'){
+    const o=S.owner[i];
+    let st='';
+    if(S.comp)st='<br>'+(o<0?'아직 아무도 점령하지 않은 칸 → 인증 시 <b>+10점</b> & 점령':(o===S.cur?'이미 내가 점령한 칸 → 추가 점수 없음':`${S.teams[o].name}이(가) 점령 → 후발 인증 <b>+5점</b>`));
+    else if(T.stamps.has(i))st='<br>🏷 이미 모은 스탬프예요.';
+    const canGo=!(T.stamps.has(i)&&!S.comp);
+    S.acts=`<div class="act"><b>${t.ic} ${t.n}</b><br>${t.d}<br>📍 미션: ${t.m}${st}${warn}
+      <div class="btns">${canGo?btn('⏳ 머물기 시작',"startDwell('certCity()','"+t.n+"')"):''}${btn(canGo?'건너뛰기':'다음 정거장','endTurn()','sub')}</div></div>`;
+  }else if(t.t==='food'){
+    S.menu=rnd(t.menus);
+    S.acts=`<div class="act"><b>${t.ic} ${t.n}</b><br>${t.d}<br>🎲 오늘의 메뉴: <b>${S.menu}</b>${warn}
+      <div class="btns">${btn('⏳ 식사 시작',"startDwell('certFood()','"+S.menu+" 식사')")}${btn('건너뛰기','endTurn()','sub')}</div></div>`;
+  }else if(t.t==='stay'){
+    const L=T.lodge;
+    const info=L?`🏨 내 예약: <b>${L.type.n}</b> · ${L.area.n} (${L.code})`:'당일 여행이라 예약한 숙소는 없어요.';
+    const can=!T.rested;
+    S.acts=`<div class="act"><b>${t.ic} ${t.n}</b><br>${t.d}<br>${info}<br>${can?'잠깐 쉬어가며 <b>패스권 +1</b> (1회)':'이미 쉬어갔어요.'}
+      <div class="btns">${can?btn('🛎 휴식하기','rest()'):''}${btn(can?'건너뛰기':'다음 정거장','endTurn()','sub')}</div></div>`;
+  }else if(t.t==='key'){
+    S.acts=`<div class="act"><b>🔑 황금열쇠</b><br>지역 특산물 · 스포츠 관람 · 지자체 후원 카드가 나옵니다.
+      <div class="btns">${btn('카드 뽑기','drawKey()')}</div></div>`;
+  }else if(t.t==='iso'){
+    S.acts=`<div class="act"><b>${t.ic} ${t.n}</b><br>${t.d}<br>📍 미션: ${t.m}${S.comp?'<br>(대결 모드: 완료 시 <b>+15점</b>, 다음 턴 1회 쉼)':''}
+      <div class="btns">${btn('⏳ 미션 시작',"startDwell('isoMission()','고립 구역 미션')")}${btn('건너뛰기','endTurn()','sub')}</div></div>`;
+  }
+  render();
+}
+
+function certCity(){
+  const T=cur(),i=T.pos,o=S.owner[i];
+  stamp(i);
+  if(S.comp){
+    let p=0;
+    if(o<0){p=10;S.owner[i]=S.cur;addLog(`${T.name} ${TILES[i].n} 점령! +10`);}
+    else if(o!==S.cur){p=5;addLog(`${T.name} ${TILES[i].n} 후발 인증 +5`);}
+    else addLog(`${T.name} 이미 점령한 칸`);
+    T.score+=p;
+  }else addLog(`${T.name} ${TILES[i].n} 스탬프 획득 🏷`);
+  endTurn();
+}
+function certFood(){
+  const T=cur();stamp(T.pos);
+  if(S.comp){T.score+=8;addLog(`${T.name} ${S.menu} 인증 +8`);}
+  else addLog(`${T.name} ${S.menu} 스탬프 획득 🏷`);
+  endTurn();
+}
+function rest(){
+  const T=cur();T.rested=true;stamp(T.pos);T.pass++;
+  if(S.comp)T.score+=5;
+  addLog(`${T.name} 숙소 칸에서 휴식 · 패스권 +1${S.comp?' (+5점)':''}`);
+  endTurn();
+}
+function isoMission(){
+  const T=cur();stamp(T.pos);
+  if(S.comp){T.score+=15;T.skip=1;addLog(`${T.name} 고립 구역 미션 +15 (다음 턴 쉼)`);}
+  else addLog(`${T.name} 고립 구역에서 충분히 쉬었어요 🏷`);
+  endTurn();
+}
+function drawKey(){
+  const T=cur(),c=rnd(DECK);
+  let extra='';
+  if(c.cp){if(S.comp){T.score+=c.p;extra=`+${c.p}점`;}else extra='쿠폰함에 저장';T.coupons.push(c.t);}
+  if(c.pass){T.pass+=c.pass;extra='패스권 획득';}
+  if(c.extra){T.extra=true;extra='한 번 더!';}
+  addLog(`${T.name} 황금열쇠: ${c.t} ${extra}`);
+  S.acts=`<div class="act"><b>🔑 ${c.t}</b><br>${c.d}<br><b>${extra}</b><div class="btns">${btn(c.extra?'다시 굴리기':'다음 정거장','endTurn()')}</div></div>`;
+  render();
+}
+
+// 밤이 되면 미리 예약한 숙소에 자동 체크인
+function showNight(){
+  const T=cur(),L=T.lodge;T.nights++;
+  stamp(STAY_IDX);
+  let extra='';
+  if(S.comp){T.score+=5;extra=' (+5점)';}
+  addLog(`${T.name} 🌙 DAY ${T.nights} 종료 · ${L.type.n} 체크인 🏷${extra}`);
+  S.phase='act';
+  S.acts=`<div class="act"><b>🌙 DAY ${T.nights} 종료</b><br>사전에 예약한 <b>${L.type.ic} ${L.type.n}</b> (${L.area.n})에 체크인해요.<br>예약번호 ${L.code} · 체크인 15:00 (샘플)<br>🏷 숙소 스탬프 획득${extra}<div class="btns">${btn('☀ 다음 날 시작','nextTurn()')}</div></div>`;
+  render();
+}
+
+function endTurn(){
+  const T=cur();
+  if(T.extra){T.extra=false;S.phase='roll';render();return;}
+  T.turns--;T.done++;
+  if(T.lodge&&T.nights<T.nightAt.length&&T.done>=T.nightAt[T.nights]&&T.turns>0){showNight();return;}
+  nextTurn();
+}
+function nextTurn(){
+  const T=cur();
+  if(S.teams.every(t=>t.turns<=0))return finish();
+  let n=S.cur;
+  for(let k=0;k<4;k++){
+    n=(n+1)%S.teams.length;
+    const N=S.teams[n];
+    if(N.turns<=0)continue;
+    if(N.skip>0){N.skip--;N.turns--;N.done++;addLog(`${N.name} 이번 턴은 쉽니다 (고립 구역)`);
+      if(S.teams.every(t=>t.turns<=0))return finish();continue;}
+    S.cur=n;S.phase='roll';render();return;
+  }
+  if(T.turns>0){S.phase='roll';render();}else finish();
+}
+
+function stampGrid(T){
+  return `<div class="sgrid">${TILES.map((t,i)=>STAMPABLE.includes(t.t)?`<div class="${T.stamps.has(i)?'on':''}">${T.stamps.has(i)?'🏷':'⬜'} ${t.n}</div>`:'').join('')}</div>`;
+}
+function lodgeSummary(T){
+  if(!T.lodge)return '당일 여행 (숙소 없음)';
+  const L=T.lodge,nn=NIGHTS[S.dur];
+  return `${L.type.ic} ${L.type.n} · ${L.area.n} · ${L.price}만 원 × ${nn}박 = ${L.price*nn}만 원 (샘플) · 체크인 ${T.nights}/${nn}박`;
+}
+
+function finish(){
+  $('#game').classList.add('hidden');$('#result').classList.remove('hidden');
+  if(!S.comp){
+    const T=S.teams[0],n=T.stamps.size,max=T.total+(T.lodge?1:0),r=n/max;
+    const badge=r>=0.8?'🏅 부산 마스터':r>=0.5?'🥈 부산 탐험가':'🥉 부산 입문자';
+    $('#resBody').innerHTML=`<p style="font-size:20px;font-weight:700;margin:4px 0 6px">🌿 여행 완성도 ${n}/${max} · ${badge}</p>
+    <p class="hint">점수 대신 스탬프북을 채웠어요. 서두르지 않고 머문 만큼 쌓입니다. (지역판 전체 수집률 ${n}/${TOTAL})</p>
+    ${stampGrid(T)}
+    <p><b>🏨 나의 숙소</b><br>${lodgeSummary(T)}</p>
+    <p><b>🎫 획득한 쿠폰</b><br>${T.coupons.length?T.coupons.join(' · '):'아직 없어요 (황금열쇠에서 획득)'}</p>
+    <p><b>🗺 나의 여행 경로</b><br>${T.route.length?T.route.join(' → '):'-'}</p>
+    <p class="hint">총 이동거리(샘플) 약 ${T.dist}km</p>`;
+  }else{
+    const [a,b]=S.teams;
+    const w=a.score===b.score?'무승부!':(a.score>b.score?a.name:b.name)+' 승리! 🎉';
+    $('#resBody').innerHTML=`<p style="font-size:20px;font-weight:700;margin:4px 0 12px">${w}</p>
+    <table><tr><th></th><th>${a.name}</th><th>${b.name}</th></tr>
+    <tr><td>최종 점수</td><td><b>${a.score}</b></td><td><b>${b.score}</b></td></tr>
+    <tr><td>스탬프</td><td>${a.stamps.size}/${TOTAL}</td><td>${b.stamps.size}/${TOTAL}</td></tr>
+    <tr><td>점령 칸</td><td>${S.owner.filter(o=>o===0).length}</td><td>${S.owner.filter(o=>o===1).length}</td></tr>
+    <tr><td>숙소</td><td style="font-size:12px">${lodgeSummary(a)}</td><td style="font-size:12px">${lodgeSummary(b)}</td></tr>
+    <tr><td>이동거리(샘플)</td><td>${a.dist}km</td><td>${b.dist}km</td></tr></table>
+    <p class="hint" style="margin-top:10px">체류 미션을 거쳐야 인증되므로 빨리 찍고 가는 전략은 통하지 않아요.</p>`;
+  }
+}
+
+document.querySelectorAll('input[name=play]').forEach(r=>r.onchange=()=>{
+  $('#team2').classList.toggle('hidden',val('play')!=='comp');
+});
+$('#team2').classList.add('hidden');
+$('#startBtn').onclick=startGame;
+$('#again').onclick=()=>{
+  ['#result','#game','#lodge'].forEach(s=>$(s).classList.add('hidden'));
+  $('#setup').classList.remove('hidden');
+};
+</script>
+
+
+</body></html>
